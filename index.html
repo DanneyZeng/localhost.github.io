@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实习生月度考勤系统</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="background-orb orb-a"></div>
+  <div class="background-orb orb-b"></div>
+
+  <main class="app-shell">
+    <section id="loginView" class="auth-view card">
+      <div class="auth-copy">
+        <p class="eyebrow">Attendance Platform</p>
+        <h1>实习生月度考勤系统</h1>
+        <p class="hero-text">
+          统一登录入口，支持实习生周度登记出勤与请假备注，HR 统一查看月度总出勤、请假说明和协议信息。
+        </p>
+        <div class="demo-accounts">
+          <div>
+            <span class="account-title">HR 管理入口</span>
+            <strong>由管理员持有独立账号</strong>
+          </div>
+          <div>
+            <span class="account-title">实习生公共入口</span>
+            <strong>intern.entry / Intern@2026</strong>
+          </div>
+          <div>
+            <span class="account-title">演示指引</span>
+            <strong>首次进入后激活个人账号</strong>
+          </div>
+        </div>
+
+        <article class="card side-card guide-card">
+          <p class="section-kicker">操作指引</p>
+          <h3>登录与填写说明</h3>
+          <ul class="plain-list">
+            <li>首次进入可先使用公共入口账号 `intern.entry / Intern@2026`。</li>
+            <li>进入后按指引填写团队、姓名，并自定义个人登录账号和密码。</li>
+            <li>激活完成后，后续请使用自己的个人账号登录，不再使用公共入口。</li>
+            <li>登录后请重点填写每周实际出勤天数，并把请假原因和时间写清楚。</li>
+            <li>提交前请核对本月总出勤天数和请假备注，确保和本人实际情况一致。</li>
+          </ul>
+        </article>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <h2>登录系统</h2>
+        <label>
+          <span>账号</span>
+          <input id="loginUsername" type="text" placeholder="请输入账号" required>
+        </label>
+        <label>
+          <span>密码</span>
+          <input id="loginPassword" type="password" placeholder="请输入密码" required>
+        </label>
+        <button type="submit" class="primary-button full">进入系统</button>
+        <div class="button-row">
+          <button id="openAccountRecoveryBtn" type="button" class="ghost-button">找回账号</button>
+          <button id="openPasswordRecoveryBtn" type="button" class="ghost-button">找回密码</button>
+        </div>
+        <p class="form-hint">如需补充更多员工基础信息，可由 HR 在管理台继续维护。HR 忘记密码时可由系统管理员进入应急重置页处理。</p>
+      </form>
+    </section>
+
+    <section id="appView" class="hidden">
+      <header class="topbar card">
+        <div>
+          <p class="eyebrow">Multi-user Web System</p>
+          <h2>实习生月度考勤管理台</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="user-badge">
+            <span id="userRoleBadge">HR</span>
+            <strong id="userNameText">-</strong>
+            <small id="userMetaText">-</small>
+          </div>
+          <button id="logoutBtn" class="ghost-button" type="button">退出登录</button>
+        </div>
+      </header>
+
+      <nav id="roleNav" class="role-nav hidden">
+        <button class="role-tab active" type="button" data-view="home">首页</button>
+        <button class="role-tab" type="button" data-view="workspace">业务台</button>
+      </nav>
+
+      <section id="internHomeView" class="role-home hidden stack-gap-lg">
+        <div class="hero-banner card">
+          <div>
+            <p class="section-kicker">实习生首页</p>
+            <h3>我的月度考勤概览</h3>
+            <p class="hero-text">
+              只展示本人信息和本人考勤记录。填写时重点确认周度出勤、请假备注和月度合计是否准确。
+            </p>
+          </div>
+          <button id="goInternWorkspaceBtn" class="primary-button" type="button">进入我的填报台</button>
+        </div>
+
+        <div class="stats-grid intern-home-stats">
+          <article class="card stat-card">
+            <span>当前考勤月份</span>
+            <strong id="internHomeMonth">-</strong>
+          </article>
+          <article class="card stat-card">
+            <span>本月已登记天数</span>
+            <strong id="internHomeTotal">0</strong>
+          </article>
+          <article class="card stat-card">
+            <span>请假备注周次</span>
+            <strong id="internHomeRemarkWeeks">0 周</strong>
+          </article>
+          <article class="card stat-card">
+            <span>最近提交状态</span>
+            <strong id="internHomeStatus">未提交</strong>
+          </article>
+        </div>
+
+        <div class="layout-two">
+          <article class="card panel-main">
+            <div class="panel-head compact">
+              <div>
+                <p class="section-kicker">个人信息</p>
+                <h3>本人可查看信息</h3>
+              </div>
+            </div>
+            <div class="profile-grid">
+              <div class="profile-item">
+                <span>个人账号</span>
+                <strong id="internProfileUsername">-</strong>
+              </div>
+              <div class="profile-item">
+                <span>姓名</span>
+                <strong id="internProfileName">-</strong>
+              </div>
+              <div class="profile-item">
+                <span>所在团队</span>
+                <strong id="internProfileTeam">-</strong>
+              </div>
+              <div class="profile-item">
+                <span>入职/签署时间</span>
+                <strong id="internProfileContract">-</strong>
+              </div>
+            </div>
+          </article>
+
+          <aside class="stack-column">
+            <article class="card side-card">
+              <p class="section-kicker">填报提醒</p>
+              <h3>本月操作建议</h3>
+              <ul class="plain-list">
+                <li>先登记每周实际出勤天数。</li>
+                <li>有请假、调休、返校等情况时在备注里写清楚。</li>
+                <li>月末提交前再次核对本月合计和请假说明。</li>
+              </ul>
+            </article>
+
+            <article class="card side-card">
+              <p class="section-kicker">最近动态</p>
+              <h3>提交记录</h3>
+              <div id="internHomeLastSubmission" class="history-box">暂无提交记录</div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section id="internPortalView" class="role-view hidden">
+        <div class="layout-two">
+          <article class="card panel-main">
+            <div class="panel-head">
+              <div>
+                <p class="section-kicker">实习生首次激活</p>
+                <h3>设置个人登录账号与密码</h3>
+              </div>
+            </div>
+
+            <form id="internPortalForm" class="stack-gap">
+              <div class="sheet-document">
+                <div class="sheet-title-block">
+                  <h4>个人账号激活</h4>
+                  <p>首次请使用公共入口登录，完成个人账号激活后，后续改用自己的账号密码进入系统。</p>
+                </div>
+
+                <div class="form-grid compact-grid portal-grid">
+                  <label>
+                    <span>姓名</span>
+                    <input id="portalName" type="text" placeholder="请输入本人姓名" required>
+                  </label>
+                  <label>
+                    <span>所在团队</span>
+                    <input id="portalTeam" type="text" readonly>
+                  </label>
+                  <label>
+                    <span>岗位</span>
+                    <input id="portalTitle" type="text" readonly>
+                  </label>
+                  <label>
+                    <span>入职日期</span>
+                    <input id="portalContractDate" type="text" readonly>
+                  </label>
+                  <label>
+                    <span>自定义登录账号</span>
+                    <input id="portalUsername" type="text" placeholder="例如：intern.li" required>
+                  </label>
+                  <label>
+                    <span>新密码</span>
+                    <input id="portalPassword" type="password" placeholder="至少 6 位" required>
+                  </label>
+                  <label>
+                    <span>确认密码</span>
+                    <input id="portalConfirmPassword" type="password" placeholder="请再次输入新密码" required>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="primary-button">完成激活并进入个人账号</button>
+            </form>
+          </article>
+
+          <aside class="stack-column">
+            <article class="card side-card">
+              <p class="section-kicker">操作指引</p>
+              <h3>首次使用怎么做</h3>
+              <ul class="plain-list">
+                <li>先用公共入口 `intern.entry / Intern@2026` 登录。</li>
+                <li>输入本人团队和姓名，系统会匹配你的实习生档案。</li>
+                <li>设置你自己的登录账号和新密码，保存后会自动切换到个人账号。</li>
+                <li>后续登录、填报、查看记录都只用自己的个人账号。</li>
+              </ul>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section id="internView" class="role-view hidden">
+        <div class="layout-two">
+          <article class="card panel-main">
+            <div class="panel-head">
+              <div>
+                <p class="section-kicker">实习生端</p>
+                <h3>个人月度考勤确认单</h3>
+              </div>
+              <div class="summary-chip">
+                <span>本月合计</span>
+                <strong id="internMonthlyTotal">0 天</strong>
+              </div>
+            </div>
+
+            <form id="internForm" class="stack-gap">
+              <div class="sheet-document">
+                <div class="sheet-title-block">
+                  <h4>实习生月度考勤确认表</h4>
+                  <p>请如实填写每周出勤和请假备注。身份信息锁定为本人资料，提交前请核对本月总出勤。</p>
+                </div>
+
+                <div class="sheet-meta-grid">
+                  <label class="sheet-meta-item">
+                    <span>所在团队</span>
+                    <input id="internTeam" type="text" readonly>
+                  </label>
+                  <label class="sheet-meta-item">
+                    <span>姓名</span>
+                    <input id="internName" type="text" readonly>
+                  </label>
+                  <label class="sheet-meta-item">
+                    <span>考勤月份</span>
+                    <input id="internMonth" type="month" required>
+                  </label>
+                </div>
+
+                <div class="sheet-info-strip sheet-info-strip-two">
+                  <div>
+                    <span>入职/签署时间</span>
+                    <strong id="internContractDate">未填写</strong>
+                  </div>
+                  <div>
+                    <span>当前状态</span>
+                    <strong id="internSubmitStatus">未提交</strong>
+                  </div>
+                </div>
+
+                <div class="sheet-table-wrap">
+                  <table class="attendance-table confirmation-table">
+                    <thead>
+                      <tr>
+                        <th>周次</th>
+                        <th>出勤天数</th>
+                        <th>请假/异常备注</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>第 1 周</td>
+                        <td><input class="week-days sheet-cell-input days-input" type="number" min="0" max="7" value="0"></td>
+                        <td><input class="week-notes sheet-cell-input" type="text" placeholder="例如：事假 1 天"></td>
+                      </tr>
+                      <tr>
+                        <td>第 2 周</td>
+                        <td><input class="week-days sheet-cell-input days-input" type="number" min="0" max="7" value="0"></td>
+                        <td><input class="week-notes sheet-cell-input" type="text" placeholder="例如：返校 2 天"></td>
+                      </tr>
+                      <tr>
+                        <td>第 3 周</td>
+                        <td><input class="week-days sheet-cell-input days-input" type="number" min="0" max="7" value="0"></td>
+                        <td><input class="week-notes sheet-cell-input" type="text" placeholder="例如：病假半周"></td>
+                      </tr>
+                      <tr>
+                        <td>第 4 周</td>
+                        <td><input class="week-days sheet-cell-input days-input" type="number" min="0" max="7" value="0"></td>
+                        <td><input class="week-notes sheet-cell-input" type="text" placeholder="例如：补充说明"></td>
+                      </tr>
+                      <tr>
+                        <td>第 5 周</td>
+                        <td><input class="week-days sheet-cell-input days-input" type="number" min="0" max="7" value="0"></td>
+                        <td><input class="week-notes sheet-cell-input" type="text" placeholder="例如：月末补班"></td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td>本月合计</td>
+                        <td id="internTableTotal">0</td>
+                        <td id="internTableNotes">无</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+
+                <label class="sheet-remark-block">
+                  <span>月度请假备注</span>
+                  <textarea id="internMonthlyRemark" rows="3" placeholder="整月统一说明，例如集中请假、返校安排、节假日调休"></textarea>
+                </label>
+              </div>
+
+              <button type="submit" class="primary-button">提交月度考勤</button>
+            </form>
+          </article>
+
+          <aside class="stack-column">
+            <article class="card side-card">
+              <p class="section-kicker">月度汇总</p>
+              <h3>我的当月统计</h3>
+              <div class="stats-grid compact-stats">
+                <article class="stat-card stat-card-flat">
+                  <span>已登记周次</span>
+                  <strong id="internWeeklyFilled">0 / 5</strong>
+                </article>
+                <article class="stat-card stat-card-flat">
+                  <span>备注周次</span>
+                  <strong id="internLeaveWeeks">0 周</strong>
+                </article>
+                <article class="stat-card stat-card-flat">
+                  <span>周均出勤</span>
+                  <strong id="internAverageDays">0 天</strong>
+                </article>
+              </div>
+            </article>
+
+            <article class="card side-card">
+              <p class="section-kicker">填写重点</p>
+              <h3>提交前请检查</h3>
+              <ul class="plain-list">
+                <li>请假备注是否写清楚原因、天数和周次。</li>
+                <li>本月总出勤天数是否与本人实际一致。</li>
+                <li>提交后 HR 看板会同步看到你的月度汇总。</li>
+              </ul>
+            </article>
+
+            <article class="card side-card">
+              <p class="section-kicker">我的历史</p>
+              <h3>最近一次提交</h3>
+              <div id="internLastSubmission" class="history-box">暂无提交记录</div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section id="hrHomeView" class="role-home hidden stack-gap-lg">
+        <div class="hero-banner card">
+          <div>
+            <p class="section-kicker">HR 首页</p>
+            <h3>统一看板与合同管理</h3>
+            <p class="hero-text">
+              统一查看 Mind Lab 与增长团队实习生的月度总出勤、请假备注、协议签署时间和实习时长，便于和团队负责人核对。
+            </p>
+          </div>
+          <button id="goHrWorkspaceBtn" class="primary-button" type="button">进入统一看板</button>
+        </div>
+
+        <div class="stats-grid admin-home-stats">
+          <article class="card stat-card">
+            <span>团队总人数</span>
+            <strong id="adminHomeInterns">0</strong>
+          </article>
+          <article class="card stat-card">
+            <span>本月已提交</span>
+            <strong id="adminHomeSubmitted">0</strong>
+          </article>
+          <article class="card stat-card">
+            <span>本月待提交</span>
+            <strong id="adminHomePending">0</strong>
+          </article>
+          <article class="card stat-card">
+            <span>本月总出勤天数</span>
+            <strong id="adminHomeAttendanceDays">0</strong>
+          </article>
+        </div>
+
+        <div class="layout-two">
+          <div class="stack-column">
+            <article class="card panel-main">
+              <div class="panel-head compact">
+                <div>
+                  <p class="section-kicker">待提交名单</p>
+                  <h3>本月仍需跟进的实习生</h3>
+                </div>
+              </div>
+              <div id="adminPendingList" class="task-list">
+                <div class="empty-message">暂无待提交人员</div>
+              </div>
+            </article>
+
+            <article class="card panel-main">
+              <div class="panel-head compact">
+                <div>
+                  <p class="section-kicker">请假备注聚焦</p>
+                  <h3>本月需要重点核对的说明</h3>
+                </div>
+              </div>
+              <div id="adminRemarkList" class="task-list">
+                <div class="empty-message">暂无重点备注</div>
+              </div>
+            </article>
+          </div>
+
+          <aside class="stack-column">
+            <article class="card side-card">
+              <p class="section-kicker">组织分布</p>
+              <h3>团队人数</h3>
+              <div id="adminTeamDistribution" class="distribution-list">
+                <div class="empty-message">暂无数据</div>
+              </div>
+            </article>
+
+            <article class="card side-card">
+              <p class="section-kicker">最新提醒</p>
+              <h3>通知预览</h3>
+              <div id="adminHomeNotifications" class="notification-list">
+                <div class="empty-message">暂无通知</div>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section id="hrView" class="role-view hidden stack-gap-lg">
+        <section class="report-center card">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">统一看板</p>
+              <h3>各员工月度出勤与请假核对</h3>
+            </div>
+            <div class="filter-bar">
+              <button id="exportSummaryBtn" class="ghost-button" type="button">导出月度汇总 CSV</button>
+              <input id="hrMonthFilter" class="month-filter" type="month">
+              <select id="hrTeamFilter" class="month-filter">
+                <option value="">全部团队</option>
+              </select>
+              <input id="hrKeywordFilter" class="month-filter keyword-filter" type="text" placeholder="搜索姓名或账号">
+            </div>
+          </div>
+
+          <div class="stats-grid ledger-stats hr-ledger-stats">
+            <article class="stat-card stat-card-flat">
+              <span>本月实习生人数</span>
+              <strong id="hrStatInterns">0</strong>
+            </article>
+            <article class="stat-card stat-card-flat">
+              <span>已提交人数</span>
+              <strong id="hrStatSubmitted">0</strong>
+            </article>
+            <article class="stat-card stat-card-flat">
+              <span>未提交人数</span>
+              <strong id="hrStatPending">0</strong>
+            </article>
+            <article class="stat-card stat-card-flat warning-card">
+              <span>本月总出勤天数</span>
+              <strong id="hrStatAttendanceDays">0</strong>
+            </article>
+            <article class="stat-card stat-card-flat">
+              <span>含请假备注人数</span>
+              <strong id="hrStatRemarkUsers">0</strong>
+            </article>
+          </div>
+        </section>
+
+        <div class="layout-two">
+          <article class="card panel-main">
+            <div class="panel-head">
+              <div>
+                <p class="section-kicker">汇总台账</p>
+                <h3>HR 月度核对总表</h3>
+              </div>
+              <span class="form-hint">支持按月份、团队、姓名或账号筛选。</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="summary-table">
+                <thead>
+                  <tr>
+                    <th>团队</th>
+                    <th>姓名</th>
+                    <th>账号</th>
+                    <th>月份</th>
+                    <th>提交状态</th>
+                    <th>周度出勤</th>
+                    <th>本月合计</th>
+                    <th>协议签署时间</th>
+                    <th>实习时长</th>
+                    <th>最后提交</th>
+                    <th>请假备注</th>
+                  </tr>
+                </thead>
+                <tbody id="hrSummaryBody">
+                  <tr class="empty-row">
+                    <td colspan="11">当前还没有月度记录。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <aside class="stack-column">
+            <article class="card side-card">
+              <div class="panel-head compact">
+                <div>
+                  <p class="section-kicker">通知中心</p>
+                  <h3>HR 提醒箱</h3>
+                </div>
+              </div>
+              <div id="notificationList" class="notification-list">
+                <div class="empty-message">暂无新通知</div>
+              </div>
+            </article>
+
+            <article class="card side-card">
+              <div class="panel-head compact">
+                <div>
+                  <p class="section-kicker">找回申请</p>
+                  <h3>最近账号 / 密码找回</h3>
+                </div>
+              </div>
+              <div id="recoveryRequestList" class="notification-list">
+                <div class="empty-message">暂无找回申请</div>
+              </div>
+            </article>
+
+            <article class="card side-card">
+              <div class="panel-head compact">
+                <div>
+                  <p class="section-kicker">人员与合同</p>
+                  <h3>Mind Lab / 增长团队实习生资料</h3>
+                </div>
+              </div>
+
+              <form id="hrUserForm" class="stack-gap">
+                <input id="hrUserId" type="hidden">
+                <div class="form-grid compact-grid">
+                  <label>
+                    <span>账号</span>
+                    <input id="hrUsername" type="text" placeholder="例如：intern.lin" required>
+                  </label>
+                  <label>
+                    <span>初始密码/重置密码</span>
+                    <input id="hrPassword" type="text" placeholder="默认可填 123456">
+                  </label>
+                  <label>
+                    <span>姓名</span>
+                    <input id="hrName" type="text" placeholder="请输入姓名" required>
+                  </label>
+                  <label>
+                    <span>团队</span>
+                    <select id="hrTeam" required>
+                      <option value="Mind Lab">Mind Lab</option>
+                      <option value="增长团队">增长团队</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>岗位</span>
+                    <input id="hrTitle" type="text" placeholder="例如：算法实习生" required>
+                  </label>
+                  <label>
+                    <span>绑定手机号</span>
+                    <input id="hrPhone" type="text" placeholder="例如：13800000000">
+                  </label>
+                  <label>
+                    <span>绑定邮箱</span>
+                    <input id="hrEmail" type="text" placeholder="例如：name@example.com">
+                  </label>
+                  <label>
+                    <span>日薪（元）</span>
+                    <input id="hrDailyRateInput" type="number" min="0" step="1" required>
+                  </label>
+                  <label>
+                    <span>协议签署时间</span>
+                    <input id="hrContractDateInput" type="date" required>
+                  </label>
+                  <label>
+                    <span>实习时长（月）</span>
+                    <input id="hrContractMonthsInput" type="number" min="1" max="12" step="1" value="6" required>
+                  </label>
+                </div>
+                <div class="button-row">
+                  <button type="submit" class="primary-button">保存实习生资料</button>
+                  <button id="hrResetBtn" type="button" class="ghost-button">清空表单</button>
+                </div>
+              </form>
+
+              <div class="import-block">
+                <p class="section-kicker">批量导入</p>
+                <h3>批量导入员工信息</h3>
+                <p class="form-hint">每行一位员工，格式：姓名,团队,岗位,日薪,协议签署时间,实习时长(月),账号(可选),密码(可选)</p>
+                <textarea id="hrImportText" rows="6" placeholder="示例：&#10;蒋嵩林,Mind Lab,AI算法工程师,2000,2025-11-03,6,intern.001,123456&#10;叶文琳,增长团队,增长实习生,250,2026-01-19,6,intern.005,123456"></textarea>
+                <div class="button-row">
+                  <button id="hrImportBtn" type="button" class="ghost-button">批量导入员工信息</button>
+                </div>
+              </div>
+
+              <div class="mini-table-wrap">
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>账号</th>
+                      <th>姓名</th>
+                      <th>团队</th>
+                      <th>岗位</th>
+                      <th>绑定方式</th>
+                      <th>日薪</th>
+                      <th>协议签署</th>
+                      <th>时长</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hrUserTableBody">
+                    <tr class="empty-row">
+                      <td colspan="9">暂无实习生账号</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section id="superAdminHomeView" class="role-home hidden stack-gap-lg">
+        <div class="hero-banner card">
+          <div>
+            <p class="section-kicker">系统管理员首页</p>
+            <h3>HR 账号应急重置</h3>
+            <p class="hero-text">
+              该入口仅用于处理 HR 忘记账号或密码的应急场景，不参与实习生考勤和合同数据查看。
+            </p>
+          </div>
+          <button id="goSuperAdminWorkspaceBtn" class="primary-button" type="button">进入重置页</button>
+        </div>
+
+        <article class="card side-card">
+          <p class="section-kicker">操作说明</p>
+          <h3>系统管理员职责</h3>
+          <ul class="plain-list">
+            <li>仅在 HR 无法登录时使用本入口。</li>
+            <li>重置后会生成临时密码，HR 下次登录时需要立即修改。</li>
+            <li>该角色不显示实习生月度出勤、请假和薪资明细。</li>
+          </ul>
+        </article>
+      </section>
+
+      <section id="superAdminView" class="role-view hidden stack-gap-lg">
+        <section class="report-center card">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">应急重置</p>
+              <h3>HR 账号重置台</h3>
+            </div>
+            <span class="form-hint">系统管理员可为 HR 账号生成临时密码，登录后仍需强制改密。</span>
+          </div>
+
+          <div class="mini-table-wrap">
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>账号</th>
+                  <th>姓名</th>
+                  <th>角色</th>
+                  <th>当前状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="superAdminHrTableBody">
+                <tr class="empty-row">
+                  <td colspan="5">暂无可重置的 HR 账号</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <div id="passwordModal" class="modal-backdrop hidden">
+    <section class="modal-card">
+      <p class="section-kicker">首次登录</p>
+      <h3>请先修改个人密码</h3>
+      <p class="form-hint">为了保护个人信息隔离，首次登录后需要先设置新密码，完成后才能继续查看和填写考勤。</p>
+      <form id="passwordForm" class="stack-gap">
+        <label>
+          <span>新密码</span>
+          <input id="newPassword" type="password" placeholder="请设置新密码" required>
+        </label>
+        <label>
+          <span>确认密码</span>
+          <input id="confirmPassword" type="password" placeholder="请再次输入新密码" required>
+        </label>
+        <button type="submit" class="primary-button full">保存新密码</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="recoveryModal" class="modal-backdrop hidden">
+    <section class="modal-card">
+      <p id="recoveryModeLabel" class="section-kicker">账号找回</p>
+      <h3 id="recoveryTitle">提交账号找回申请</h3>
+      <p id="recoveryHint" class="form-hint">请输入姓名，并填写已绑定的手机号或邮箱。系统会返回你的个人登录账号提示。</p>
+      <form id="recoveryForm" class="stack-gap">
+        <label>
+          <span>姓名</span>
+          <input id="recoveryName" type="text" placeholder="请输入姓名" required>
+        </label>
+        <label>
+          <span id="recoveryContactLabel">绑定手机号或邮箱</span>
+          <input id="recoveryContact" type="text" placeholder="请输入绑定手机号或邮箱" required>
+        </label>
+        <div class="button-row">
+          <button id="recoverySubmitBtn" type="submit" class="primary-button">提交申请</button>
+          <button id="closeRecoveryBtn" type="button" class="ghost-button">取消</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
